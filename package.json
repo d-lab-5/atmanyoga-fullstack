@@ -1,24 +1,16 @@
 {
-  "name": "atmanyoga-fullstack",
-  "version": "0.1.0",
+  "name": "atmanyoga-monorepo",
   "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "develop": "gatsby develop -H 0.0.0.0",
-    "build": "gatsby build",
-    "serve": "gatsby serve",
-    "clean": "gatsby clean"
+    "install-all": "npm ci",
+    "build:web": "npm --prefix packages/web run build",
+    "dev:web": "npm --prefix packages/web run develop",
+    "start:web": "npm --prefix packages/web run serve"
   },
-  "dependencies": {
-    "gatsby": "^5.0.0",
-    "gatsby-plugin-image": "^3.0.0",
-    "gatsby-plugin-sharp": "^5.0.0",
-    "gatsby-transformer-sharp": "^5.0.0",
-    "gatsby-plugin-mdx": "^4.0.0",
-    "gatsby-source-filesystem": "^5.0.0",
-    "gatsby-plugin-sitemap": "^6.0.0",
-    "gatsby-plugin-robots-txt": "^4.0.0",
-    "gatsby-plugin-manifest": "^5.0.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0"
+  "engines": {
+    "node": ">=18"
   }
 }
