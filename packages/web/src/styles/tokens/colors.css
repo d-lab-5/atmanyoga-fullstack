@@ -1,0 +1,50 @@
+:root{
+/* ---- Brand core (sampled from the Ātman seated-figure mark) ---- */
+--lime-900:#5C6A02;--lime-700:#8CA303;--lime-500:#CDED04;--lime-300:#E1F45E;--lime-100:#F2FBBE;--lime-050:#FAFDE7;
+--olive-900:#2B2D25;--olive-700:#43463B;--olive-500:#616356;--olive-300:#8E907F;--olive-100:#C8C9BE;--olive-050:#EDEEE8;
+
+/* ---- Warm neutrals (studio walls, linen, paper) ---- */
+--sand-050:#FBFAF6;--sand-100:#F6F4EE;--sand-200:#EDE9E0;--sand-300:#DED8CA;--sand-400:#BFB7A4;
+--ink:#1F211C;--white:#FFFFFF;
+
+/* ---- Secondary accents (massage room / poppy field imagery) ---- */
+--clay-500:#6E2233;--clay-300:#9C4A5B;--clay-100:#F0DFE2;
+--poppy-500:#C8402F;--poppy-100:#F6E2DE;
+--sky-500:#7FA8B8;--sky-100:#E4EEF2;
+
+/* ---- Semantic surfaces ---- */
+--surface-page:var(--sand-100);
+--surface-card:var(--white);
+--surface-raised:var(--sand-050);
+--surface-inverse:var(--olive-900);
+--surface-accent:var(--lime-050);
+--surface-muted:var(--sand-200);
+
+/* ---- Semantic text ---- */
+--text-heading:var(--olive-900);
+--text-body:var(--olive-700);
+--text-muted:var(--olive-300);
+--text-inverse:var(--sand-050);
+--text-accent:var(--lime-900);
+--text-link:var(--lime-900);
+--text-link-hover:var(--olive-900);
+
+/* ---- Borders & lines ---- */
+--border-hairline:var(--sand-300);
+--border-strong:var(--olive-500);
+--border-accent:var(--lime-500);
+
+/* ---- Interactive ---- */
+--action-primary-bg:var(--lime-500);
+--action-primary-fg:var(--olive-900);
+--action-primary-bg-hover:var(--lime-300);
+--action-secondary-bg:transparent;
+--action-secondary-fg:var(--olive-700);
+--action-focus-ring:var(--lime-700);
+
+/* ---- Status ---- */
+--status-success:#5C8A4B;--status-success-bg:#E9F1E4;
+--status-warning:#C08A24;--status-warning-bg:#F8EFDC;
+--status-danger:var(--poppy-500);--status-danger-bg:var(--poppy-100);
+--status-info:var(--sky-500);--status-info-bg:var(--sky-100);
+}

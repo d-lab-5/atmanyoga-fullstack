@@ -1,0 +1,14 @@
+:root{
+--space-0:0;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;
+--space-6:32px;--space-7:48px;--space-8:64px;--space-9:96px;--space-10:128px;
+
+--section-y:var(--space-9);
+--section-y-sm:var(--space-8);
+--gutter:var(--space-5);
+--container-max:1140px;
+--container-narrow:720px;
+--measure:66ch;
+
+--radius-none:0;--radius-sm:2px;--radius-md:4px;--radius-lg:10px;--radius-pill:999px;--radius-circle:50%;
+--border-width:1px;--border-width-thick:2px;
+}
