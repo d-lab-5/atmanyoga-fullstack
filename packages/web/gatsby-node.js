@@ -1,5 +1,15 @@
 const path = require('path')
 
+/**
+ * /admin/ is a client-only route: its sub-views (post editor, asset library)
+ * are resolved in the browser, so there are no pages to pre-render for them.
+ */
+exports.onCreatePage = ({ page, actions }) => {
+  if (page.path.match(/^\/admin/)) {
+    actions.createPage({ ...page, matchPath: '/admin/*' })
+  }
+}
+
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createPage } = actions
 

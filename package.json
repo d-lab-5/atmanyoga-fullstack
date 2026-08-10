@@ -8,7 +8,10 @@
     "build:web": "npm --workspace @atmanyoga/web run build",
     "dev:web": "npm --workspace @atmanyoga/web run develop",
     "start:web": "npm --workspace @atmanyoga/web run serve",
-    "clean:web": "npm --workspace @atmanyoga/web run clean"
+    "clean:web": "npm --workspace @atmanyoga/web run clean",
+    "backend:install": "npm --prefix backend install",
+    "backend:sandbox": "npm --prefix backend run sandbox",
+    "backend:typecheck": "npm --prefix backend run typecheck"
   },
   "engines": {
     "node": ">=20"

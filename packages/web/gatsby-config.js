@@ -39,8 +39,8 @@ module.exports = {
     {
       resolve: 'gatsby-plugin-sitemap',
       options: {
-        // Kept out of the sitemap to match its noindex tag and robots.txt rule
-        excludes: ['/espace-membre/'],
+        // Kept out of the sitemap to match their noindex tags and robots.txt rules
+        excludes: ['/espace-membre/', '/admin/', '/admin/*'],
       },
     },
     {
@@ -48,7 +48,9 @@ module.exports = {
       options: {
         host: siteUrl,
         sitemap: `${siteUrl}/sitemap-index.xml`,
-        policy: [{ userAgent: '*', allow: '/', disallow: ['/espace-membre'] }],
+        policy: [
+          { userAgent: '*', allow: '/', disallow: ['/espace-membre', '/admin'] },
+        ],
       },
     },
     {

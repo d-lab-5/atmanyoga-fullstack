@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@mdx-js/react": "^2.3.0",
+    "aws-amplify": "^6.6.0",
+    "react-markdown": "^9.0.0",
     "gatsby": "^5.16.0",
     "gatsby-plugin-image": "^3.16.0",
     "gatsby-plugin-manifest": "^5.16.0",
