@@ -5,12 +5,12 @@
     "packages/*"
   ],
   "scripts": {
-    "install-all": "npm ci",
-    "build:web": "npm --prefix packages/web run build",
-    "dev:web": "npm --prefix packages/web run develop",
-    "start:web": "npm --prefix packages/web run serve"
+    "build:web": "npm --workspace @atmanyoga/web run build",
+    "dev:web": "npm --workspace @atmanyoga/web run develop",
+    "start:web": "npm --workspace @atmanyoga/web run serve",
+    "clean:web": "npm --workspace @atmanyoga/web run clean"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   }
 }

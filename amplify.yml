@@ -3,23 +3,18 @@ frontend:
   phases:
     preBuild:
       commands:
-        - nvm install 18 || true
+        # npm workspaces installs packages/web's dependencies from the root
+        # lockfile, so there is no second install inside the package.
         - node -v
-        - npm ci
-        - npm i -g @aws-amplify/cli@latest
-        - cd packages/web
         - npm ci
     build:
       commands:
-        - npm run build
+        - npm run build:web
   artifacts:
     baseDirectory: packages/web/public
     files:
       - "**/*"
   cache:
     paths:
-      - packages/web/node_modules/**/*
       - node_modules/**/*
-postBuild:
-  commands:
-    - echo "Post-build: to deploy backend resources automatically, run 'amplify push --yes' here if the Console role has permissions."
+      - packages/web/.cache/**/*
