@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "sandbox": "ampx sandbox",
-    "sandbox:once": "ampx sandbox --once",
+    "sandbox:once": "ampx sandbox --once && npm run sync-outputs",
     "sandbox:delete": "ampx sandbox delete",
+    "sync-outputs": "cp amplify_outputs.json ../packages/web/src/amplify_outputs.json",
     "pipeline-deploy": "ampx pipeline-deploy",
     "typecheck": "tsc --noEmit"
   },

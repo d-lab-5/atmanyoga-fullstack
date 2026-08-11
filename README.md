@@ -112,10 +112,17 @@ client-only CMS at `/admin/`.
 ```bash
 npm run backend:install                    # installs backend/ (separate tree — see below)
 npm run backend:sandbox                    # personal sandbox stack, watch mode
-npm --prefix backend run sandbox:once      # deploy once and exit
+npm --prefix backend run sandbox:once      # deploy once, then sync outputs
 npm --prefix backend run sandbox:delete    # tear it down
+npm run backend:sync-outputs               # copy outputs to packages/web/src/
 npm run backend:typecheck
 ```
+
+`sandbox:once` syncs `amplify_outputs.json` into `packages/web/src/` for you.
+**Watch mode does not** — after it redeploys a schema change, run
+`npm run backend:sync-outputs` or the frontend keeps using a stale API shape.
+A newly added custom mutation silently missing from `client.mutations` is the
+usual symptom.
 
 A sandbox is real AWS infrastructure, one stack per developer. Delete it when
 you are done with it — an abandoned sandbox is a small permanent cost and a
