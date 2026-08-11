@@ -132,13 +132,14 @@ function PostEditor({ client, post, onDone, canPublish }) {
   const [form, setForm] = React.useState(post || EMPTY)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState(null)
+  const [statusMessage, setStatusMessage] = React.useState(null)
   const [showAssets, setShowAssets] = React.useState(false)
   const bodyRef = React.useRef(null)
 
   const set = (key) => (event) =>
     setForm((prev) => ({ ...prev, [key]: event.target.value }))
 
-  async function save(status) {
+  async function save(status, { close = true } = {}) {
     setBusy(true)
     setError(null)
     try {
@@ -154,7 +155,33 @@ function PostEditor({ client, post, onDone, canPublish }) {
         : client.models.Post.create({ ...payload, authorSub: 'self' })
       const { data, errors } = await op
       if (errors?.length) throw new Error(errors[0].message)
-      onDone(data)
+      if (close) onDone(data)
+      else setForm(data)
+      return data
+    } catch (err) {
+      setError(err.message || String(err))
+      return null
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /**
+   * Saves first, then hands off to the Lambda. The Lambda re-reads the post
+   * from DynamoDB, so an unsaved edit would otherwise publish the previous
+   * version silently.
+   */
+  async function publish() {
+    const saved = await save('DRAFT', { close: false })
+    if (!saved) return
+    setBusy(true)
+    setError(null)
+    try {
+      const { data, errors } = await client.mutations.publishPost({ id: saved.id })
+      if (errors?.length) throw new Error(errors[0].message)
+      if (!data?.ok) throw new Error(data?.message || 'La publication a échoué.')
+      setStatusMessage(data.message)
+      onDone(saved)
     } catch (err) {
       setError(err.message || String(err))
     } finally {
@@ -223,15 +250,23 @@ function PostEditor({ client, post, onDone, canPublish }) {
           {error ? (
             <p className="note" style={{ color: 'var(--status-danger)' }}>{error}</p>
           ) : null}
+          {statusMessage ? (
+            <p className="note" style={{ color: 'var(--status-success)' }}>{statusMessage}</p>
+          ) : null}
 
           <div className="actions">
             <Button variant="secondary" disabled={busy} onClick={() => save('DRAFT')}>
               Enregistrer le brouillon
             </Button>
-            <Button disabled={busy} onClick={() => save('DRAFT')}>
-              Enregistrer
+            <Button disabled={busy || !form.id} onClick={publish}>
+              Publier
             </Button>
           </div>
+          {!form.id ? (
+            <p className="note" style={{ margin: 0 }}>
+              Enregistrez le brouillon une première fois avant de pouvoir publier.
+            </p>
+          ) : null}
         </div>
 
         <aside className="panel">

@@ -1,4 +1,5 @@
 import { type ClientSchema, a, defineData } from "@aws-amplify/backend";
+import { publishPost } from "../functions/publish-post/resource";
 
 /**
  * Blog CMS data model.
@@ -60,9 +61,13 @@ const schema = a.schema({
       allow.group("blog-admin"),
       allow.group("site-admin"),
     ])
-    // Slug uniqueness is checked on publish; the index keeps that a Query
-    // rather than a full table Scan as the post count grows.
-    .secondaryIndexes((index) => [index("slug")]),
+    // slug: uniqueness is checked on publish. commitSha: the build-status
+    // Lambda maps a finished Amplify build back to its post. Both keep those
+    // lookups a Query rather than a full table Scan.
+    .secondaryIndexes((index) => [
+      index("slug").name("postsBySlug"),
+      index("commitSha").name("postsByCommitSha"),
+    ]),
 
   Asset: a
     .model({
@@ -90,6 +95,22 @@ const schema = a.schema({
       allow.group("blog-admin"),
       allow.group("site-admin"),
     ]),
+
+  /**
+   * Renders the post to MDX and commits it to the repo, which triggers the
+   * ordinary Amplify build.
+   *
+   * AppSync authorizes coarsely here — any authenticated staff user — and the
+   * precise rule (a contributor may only publish their own post) is enforced
+   * inside the Lambda from identity.groups, which is where the post's
+   * authorSub is actually available to compare against.
+   */
+  publishPost: a
+    .mutation()
+    .arguments({ id: a.id().required() })
+    .returns(a.ref("PublishResult"))
+    .handler(a.handler.function(publishPost))
+    .authorization((allow) => [allow.authenticated()]),
 });
 
 export type Schema = ClientSchema<typeof schema>;

@@ -103,13 +103,65 @@ build spec drives the workspace itself:
   `https://stage.atmanyoga.yoga` for `stage`). It feeds the canonical URLs,
   sitemap and robots.txt; it defaults to `https://atmanyoga.yoga`.
 
-### Backend
+### Backend (`backend/`)
 
-`amplify/` is still a placeholder. The member area (`/espace-membre/`) is a
-front-end mock with local state — no authentication, and the booking form does
-not send anything yet. Wiring those up means adding Amplify Auth (Cognito) plus
-a form target, at which point `LoginForm` and the booking `onSubmit` in
-`src/pages/reservation.jsx` are the two integration points.
+An Amplify **Gen 2** backend in `eu-central-1`: a Cognito user pool with three
+staff groups, a `Post`/`Asset` data model, and an S3 asset library, driving a
+client-only CMS at `/admin/`.
+
+```bash
+npm run backend:install                    # installs backend/ (separate tree — see below)
+npm run backend:sandbox                    # personal sandbox stack, watch mode
+npm --prefix backend run sandbox:once      # deploy once and exit
+npm --prefix backend run sandbox:delete    # tear it down
+npm run backend:typecheck
+```
+
+A sandbox is real AWS infrastructure, one stack per developer. Delete it when
+you are done with it — an abandoned sandbox is a small permanent cost and a
+stray data store.
+
+**`backend/` is deliberately not an npm workspace.** Gatsby requires
+`graphql@16` and the Amplify data construct requires `graphql@15`; a single
+hoisted `node_modules` cannot satisfy both, and trying produced a CDK
+"GraphQLScalarType from another module or realm" failure. `backend/` therefore
+keeps its own `package.json`, lockfile and `node_modules`, mirroring how the DHC
+platform keeps its backend in `repos/core`. Never add a second `amplify/`
+directory, and never add an `appRoot` block to `amplify.yml`.
+
+The backend has **no public API surface** — no guest access, no unauthenticated
+identity pool role, no API key. Published posts are committed to this repo as
+MDX and rendered statically, so the Gatsby build reads nothing from AppSync and
+the public site still works with JavaScript disabled.
+
+Roles: `site-admin` (everything, plus user management), `blog-admin`
+(everything blog-contributor can do, plus other authors' posts and deleting any
+asset), `blog-contributor` (own posts, publish, upload). Self-signup is closed
+at the pool — a site-admin creates every account.
+
+#### Activating the publish pipeline
+
+Publishing commits the post and its images to `stage` in one commit, which
+triggers the normal build. It needs a **GitHub App** (installed on this repo
+with `contents: write`) and three secrets:
+
+```bash
+cd backend
+npx ampx sandbox secret set GITHUB_APP_ID
+npx ampx sandbox secret set GITHUB_INSTALLATION_ID
+npx ampx sandbox secret set GITHUB_APP_PRIVATE_KEY
+```
+
+They are currently set to placeholder values so the stack deploys; publishing
+will fail against the GitHub API until real ones are supplied. For deployed
+branches use `npx ampx pipeline-deploy` with the same secret names configured in
+the Amplify console.
+
+### Still a mock
+
+The member area (`/espace-membre/`) has no authentication and the booking and
+newsletter forms send nothing. Those need their own data model and are not part
+of this backend.
 
 ## Known gaps
 
