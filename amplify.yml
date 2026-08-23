@@ -7,8 +7,21 @@ backend:
         # graphql 16 and the Amplify data construct needs 15, and a single
         # hoisted tree cannot satisfy both. backend/ keeps its own lockfile
         # and node_modules.
-        - npm --prefix backend ci
-        - cd backend && npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+        #
+        # `install`, NOT `ci`. Several Amplify CDK packages ship bundled
+        # dependencies, and npm records the hoisted version in the lockfile
+        # while `npm ci` rebuilds an ideal tree containing the bundled one.
+        # The two disagree, so `npm ci` fails EUSAGE against a lockfile npm
+        # itself wrote. Reproducible from a clean install; not staleness.
+        - npm --prefix backend install
+        #
+        # Wrapped in a subshell. Amplify runs every command in this file in ONE
+        # persistent shell session, so a bare `cd backend` leaks into the
+        # frontend phase and the `npm ci` below then runs inside backend/
+        # against the wrong lockfile. That surfaces as EUSAGE naming a package
+        # the root lockfile does not contain, which looks nothing like a
+        # working-directory problem.
+        - (cd backend && npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID)
 frontend:
   phases:
     preBuild:
